@@ -4,10 +4,6 @@
   connection: local
   gather_facts: false
 
-  vars:
-    container_name: student-app
-    app_port: "{{ app_port | default('18080') }}"
-
   tasks:
     - name: Validate deployment variables
       ansible.builtin.assert:
