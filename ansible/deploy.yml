@@ -4,6 +4,9 @@
   connection: local
   gather_facts: false
 
+  vars:
+    container_name: student-app
+
   tasks:
     - name: Validate deployment variables
       ansible.builtin.assert:
