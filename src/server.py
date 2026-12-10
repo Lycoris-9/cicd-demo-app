@@ -5,6 +5,7 @@ from urllib.parse import urlparse, parse_qs
 
 from src.calculator import add
 
+
 class CalculatorHandler(BaseHTTPRequestHandler):
 
     def send_json(self, status_code, data):
@@ -42,6 +43,7 @@ class CalculatorHandler(BaseHTTPRequestHandler):
             return
 
         self.send_json(404, {"error": "Not found"})
+
 
 if __name__ == "__main__":
     server = HTTPServer(
