@@ -7,7 +7,9 @@ from threading import Thread
 
 from src.server import CalculatorHandler
 
+
 class ServerTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.server = HTTPServer(("127.0.0.1", 0), CalculatorHandler)
@@ -35,6 +37,7 @@ class ServerTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             urlopen(self.base_url + "/add?a=abc&b=3")
         self.assertEqual(error.exception.code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
