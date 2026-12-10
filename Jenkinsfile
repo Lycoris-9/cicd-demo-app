@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -30,11 +29,6 @@ pipeline {
         )
     }
 
-    environment {
-        IMAGE_NAME = ''
-        SHORT_SHA = ''
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -52,12 +46,12 @@ pipeline {
                         userRemoteConfigs: [[url: params.REPO_URL]]
                     ])
 
-                    env.SHORT_SHA = sh(
+                    def shortSha = sh(
                         script: 'git rev-parse --short=7 HEAD',
                         returnStdout: true
                     ).trim()
 
-                    echo "Commit SHA: ${env.SHORT_SHA}"
+                    echo "Commit SHA: ${shortSha}"
                     echo "Branch: ${params.GIT_BRANCH}"
                     echo "Build number: ${env.BUILD_NUMBER}"
                 }
@@ -136,24 +130,27 @@ pipeline {
         stage('Build Image') {
             steps {
                 script {
-                    env.IMAGE_NAME =
-                        "student-app:${env.BUILD_NUMBER}-${env.SHORT_SHA}"
+                    def shortSha = sh(
+                        script: 'git rev-parse --short=7 HEAD',
+                        returnStdout: true
+                    ).trim()
 
-                    sh """
-                        docker build -t ${env.IMAGE_NAME} .
-                    """
+                    def imageName =
+                        "student-app:${env.BUILD_NUMBER}-${shortSha}"
+
+                    sh "docker build -t ${imageName} ."
 
                     writeFile(
                         file: 'build-info.txt',
                         text: """\
-SHA: ${env.SHORT_SHA}
+SHA: ${shortSha}
 Branch: ${params.GIT_BRANCH}
 Build number: ${env.BUILD_NUMBER}
-Image: ${env.IMAGE_NAME}
+Image: ${imageName}
 """
                     )
 
-                    echo "Built image: ${env.IMAGE_NAME}"
+                    echo "Built image: ${imageName}"
                 }
             }
         }
@@ -163,11 +160,21 @@ Image: ${env.IMAGE_NAME}
                 expression { params.DEPLOY }
             }
             steps {
-                sh """
-                    ansible-playbook ansible/deploy.yml \
-                      -e "image_name=${env.IMAGE_NAME}" \
-                      -e "app_port=${params.APP_PORT}"
-                """
+                script {
+                    def shortSha = sh(
+                        script: 'git rev-parse --short=7 HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    def imageName =
+                        "student-app:${env.BUILD_NUMBER}-${shortSha}"
+
+                    sh """
+                        ansible-playbook ansible/deploy.yml \
+                          -e "image_name=${imageName}" \
+                          -e "app_port=${params.APP_PORT}"
+                    """
+                }
             }
         }
 
